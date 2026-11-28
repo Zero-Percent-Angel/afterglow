@@ -14,10 +14,10 @@
 	. = ..()
 	if(gibtypes.len != gibamounts.len)
 		stack_trace("Gib list amount length mismatch!")
-		return
+		return INITIALIZE_HINT_QDEL
 	if(gibamounts.len != gibdirections.len)
 		stack_trace("Gib list dir length mismatch!")
-		return
+		return INITIALIZE_HINT_QDEL
 
 	var/obj/effect/decal/cleanable/blood/gibs/gib = null
 

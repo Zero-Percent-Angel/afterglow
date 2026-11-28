@@ -87,6 +87,7 @@
 
 /obj/item/weldingtool/use_tool(atom/target, mob/living/user, delay, amount, volume, datum/callback/extra_checks, skill_gain_mult = STD_USE_TOOL_MULT)
 	target.add_overlay(GLOB.welding_sparks)
+	addtimer(CALLBACK(target, TYPE_PROC_REF(/atom/, cut_overlay), GLOB.welding_sparks), delay)
 	. = ..()
 	target.cut_overlay(GLOB.welding_sparks)
 
@@ -121,17 +122,14 @@
 	var/obj/item/bodypart/affecting = H.get_bodypart(check_zone(user.zone_selected))
 
 	if(affecting && affecting.status == BODYPART_ROBOTIC && user.a_intent != INTENT_HARM)
-		//only heal to 25 if limb is damaged to or past 25 brute, otherwise heal normally
-		var/difference = affecting.brute_dam - 0 //This was dumb and was bypassable. Only served to cause annoyance.
+		var/difference = affecting.brute_dam
 		var/heal_amount = (user.skill_value(SKILL_REPAIR) * (0.3/toolspeed))
-		if(difference >= 0)
+		if(difference <= heal_amount)
 			heal_amount = difference
-		if(src.use_tool(H, user, max(1, 75 - user.skill_value(SKILL_REPAIR)), volume=50, amount=1))
+		if(src.use_tool(H, user, max(1, 100 - user.skill_value(SKILL_REPAIR)), volume=50, amount=1))
 			if(user == H)
 				user.visible_message(span_notice("[user] starts to fix some of the dents on [H]'s [affecting.name]."),
 					span_notice("You start fixing some of the dents on [H]'s [affecting.name]."))
-				if(!do_mob(user, H, 50))
-					return
 			item_heal_robotic(H, user, heal_amount, 0)
 	else
 		return ..()
