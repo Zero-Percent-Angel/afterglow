@@ -16,8 +16,12 @@
 
 /obj/machinery/hypnochair/Initialize()
 	. = ..()
-	open_machine()
 	update_icon()
+	return INITIALIZE_HINT_LATELOAD
+
+/obj/machinery/hypnochair/LateInitialize()
+	. = ..()
+	open_machine()
 
 /obj/machinery/hypnochair/attackby(obj/item/I, mob/user, params)
 	if(!occupant && default_deconstruction_screwdriver(user, icon_state, icon_state, I))
